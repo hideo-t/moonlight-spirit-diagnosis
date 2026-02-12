@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>月夜の精霊診断 〜あなたに宿る光の存在〜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #1a1442, #4a1a5c, #2d1b69);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px) scale(0.8); opacity: 0.3; }
+            50% { transform: translateY(-20px) translateX(10px) scale(1.2); opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 390px;
+            margin: 0 auto;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-image {
+            width: 280px;
+            height: 200px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .hero-fallback {
+            width: 280px;
+            height: 200px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 16px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(102,126,234,0.3);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(102,126,234,0.4);
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .question-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .choice:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .choice.selected {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .result-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            object-fit: cover;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .result-fallback {
+            width: 300px;
+            height: 300px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 72px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border: 3px solid rgba(255,255,255,0.2);
+        }
+
+        .spirit-name {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .spirit-description {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: center;
+            opacity: 0.9;
+            max-width: 320px;
+        }
+
+        .spirit-message {
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            max-width: 320px;
+        }
+
+        .message-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+            color: #ffd700;
+        }
+
+        .message-text {
+            font-size: 16px;
+            line-height: 1.5;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 390px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 22px;
+            }
+            
+            .hero-image, .hero-fallback {
+                width: 260px;
+                height: 180px;
+            }
+            
+            .result-image, .result-fallback {
+                width: 280px;
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <!-- トップ画面 -->
+    <div class="screen active" id="top-screen">
+        <div class="container">
+            <h1 class="title">月夜の精霊診断</h1>
+            <p class="subtitle">〜あなたに宿る光の存在〜</p>
+            <img class="hero-image" src="assets/illustrations/hero.png" alt="月夜の森" 
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="hero-fallback" style="display:none;">🌙</div>
+            <button class="btn-primary" onclick="startDiagnosis()">診断する</button>
+        </div>
+    </div>
+
+    <!-- 診断画面 -->
+    <div class="screen" id="diagnosis-screen">
+        <div class="container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="question-card">
+                <h2 class="question-title" id="question-title"></h2>
+                <div class="choices" id="choices"></div>
+            </div>
+            <button class="btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none;">次へ</button>
+        </div>
+    </div>
+
+    <!-- 結果画面 -->
+    <div class="screen" id="result-screen">
+        <div class="container">
+            <img class="result-image" id="result-image" alt="精霊" 
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="result-fallback" id="result-fallback" style="display:none;"></div>
+            <h2 class="spirit-name" id="spirit-name"></h2>
+            <p class="spirit-description" id="spirit-description"></p>
+            <div class="spirit-message">
+                <div class="message-title">今日のメッセージ</div>
+                <div class="message-text" id="spirit-message"></div>
+            </div>
+            <div class="buttons">
+                <button class="btn-secondary" onclick="shareResult()">結果をシェア</button>
+                <button class="btn-secondary" onclick="restartDiagnosis()">もう一度診断</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // データ定義
+        const questions = [
+            {
+                title: "落ち込んだ時、どうしますか？",
+                choices: [
+                    { text: "ひとりで静かに考える", type: "moon", weight: 2 },
+                    { text: "誰かに話を聞いてもらう", type: "star", weight: 2 },
+                    { text: "自然に触れたくなる", type: "wind", weight: 2 }
+                ]
+            },
+            {
+                title: "理想の休日は？",
+                choices: [
+                    { text: "カフェで読書", type: "moon", weight: 2 },
+                    { text: "友達とランチ", type: "star", weight: 2 },
+                    { text: "星空を見に行く", type: "wind", weight: 2 }
+                ]
+            },
+            {
+                title: "今一番ほしいものは？",
+                choices: [
+                    { text: "安心", type: "moon", weight: 2 },
+                    { text: "刺激", type: "star", weight: 2 },
+                    { text: "変化", type: "wind", weight: 2 }
+                ]
+            }
+        ];
+
+        const spirits = {
+            moon: {
+                name: "月光の守り手",
+                image: "assets/illustrations/guardian.png",
+                fallbackEmoji: "🌙",
+                fallbackBg: "linear-gradient(135deg, #4f46e5, #7c3aed, #2563eb)",
+                description: "あなたは静かな夜空に輝く月のような存在。周りの人々に安らぎと癒しを与える優しい守り手です。",
+                message: "あなたは人を包み込む光です。無理しなくていいよ。"
+            },
+            star: {
+                name: "星火の導き手",
+                image: "assets/illustrations/starfire.png",
+                fallbackEmoji: "⭐",
+                fallbackBg: "linear-gradient(135deg, #f59e0b, #ea580c, #dc2626)",
+                description: "あなたは情熱的な星の炎を宿した導き手。強い意志と温かい心で、人々の道を照らす存在です。",
+                message: "あなたの中の情熱は、未来を照らす火です。"
+            },
+            wind: {
+                name: "風花の旅人",
+                image: "assets/illustrations/windblossom.png",
+                fallbackEmoji: "🌸",
+                fallbackBg: "linear-gradient(135deg, #ec4899, #f97316, #84cc16)",
+                description: "あなたは桜の花びらのように軽やかで自由な魂。束縛を嫌い、新しい風景を求めて歩み続ける旅人です。",
+                message: "あなたは縛られない存在。風のように生きていい。"
+            }
+        };
+
+        // 状態管理
+        let currentQuestion = 0;
+        let scores = { moon: 0, star: 0, wind: 0 };
+        let selectedChoice = null;
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+        });
+
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = (Math.random() * 4 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startDiagnosis() {
+            currentQuestion = 0;
+            scores = { moon: 0, star: 0, wind: 0 };
+            showScreen('diagnosis-screen');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question-title').textContent = question.title;
+            
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '';
+            
+            question.choices.forEach((choice, index) => {
+                const choiceElement = document.createElement('div');
+                choiceElement.className = 'choice';
+                choiceElement.textContent = choice.text;
+                choiceElement.onclick = () => selectChoice(index, choice);
+                choicesContainer.appendChild(choiceElement);
+            });
+            
+            updateProgress();
+            document.getElementById('next-btn').style.display = 'none';
+            selectedChoice = null;
+        }
+
+        function selectChoice(index, choice) {
+            document.querySelectorAll('.choice').forEach((el, i) => {
+                el.classList.remove('selected');
+                if (i === index) {
+                    el.classList.add('selected');
+                }
+            });
+            
+            selectedChoice = choice;
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            if (!selectedChoice) return;
+            
+            scores[selectedChoice.type] += selectedChoice.weight;
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showResult();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showResult() {
+            const resultType = Object.keys(scores).reduce((a, b) => 
+                scores[a] > scores[b] ? a : b
+            );
+            
+            const spirit = spirits[resultType];
+            
+            document.getElementById('result-image').src = spirit.image;
+            document.getElementById('result-fallback').textContent = spirit.fallbackEmoji;
+            document.getElementById('result-fallback').style.background = spirit.fallbackBg;
+            document.getElementById('spirit-name').textContent = spirit.name;
+            document.getElementById('spirit-description').textContent = spirit.description;
+            document.getElementById('spirit-message').textContent = spirit.message;
+            
+            showScreen('result-screen');
+        }
+
+        function shareResult() {
+            const spiritName = document.getElementById('spirit-name').textContent;
+            const text = `私の精霊診断結果は「${spiritName}」でした！\n\n月夜の精霊診断 〜あなたに宿る光の存在〜\n${window.location.href}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: '月夜の精霊診断',
+                    text: text
+                });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('結果をクリップボードにコピーしました！');
+                });
+            }
+        }
+
+        function restartDiagnosis() {
+            showScreen('top-screen');
+        }
+    </script>
+</body>
+</html>
